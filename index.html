@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuadrantes · Triana y El Cerro</title>
+<meta name="claude:search" content="Cuadrante mensual de personal de dos clínicas dentales, con pestañas por clínica. Muestra por día y turno quién trabaja, quién libra o está de vacaciones, qué doctores pasan consulta y los turnos sin cobertura, con colores y botones para intercambiar turnos compartidos. Parecido a un planificador de turnos o calendario de guardias.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d6070,#a2a4b8);--line:light-dark(#e2e3ea,#262838);--soft:light-dark(#f3f4f8,#161827);--acc:light-dark(#1d2bd8,#8f98ff);--vac:light-dark(#ffe08a,#5a4510);--vacInk:light-dark(#4a3600,#ffe5a0);--gap:light-dark(#c8102e,#ff6b7f);--gapBg:light-dark(#fde7ea,#3a1219);--lib:light-dark(#d6e8ff,#1c3150);--libInk:light-dark(#0b3a75,#cfe3ff);--dr:light-dark(#990f3d,#e0507f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#fff;padding:32px 0 0}
+:root[data-theme=dark] header,header{color:#fff}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{margin:8px 0 22px;opacity:.9;max-width:70ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px 10px 0 0;font-weight:600;background:rgba(255,255,255,.14);min-height:44px}
+.tabs a[aria-current=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+  <div class="wrap">
+    <h1 id="h1"></h1>
+    <p id="intro"></p>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+
+<style>
+.alerts{margin:26px 0 8px;display:grid;gap:10px}
+.alert{border-left:6px solid var(--gap);background:var(--gapBg);padding:12px 16px;border-radius:6px}
+.alert b{color:var(--gap)}
+.ok{border-left:6px solid #0d7680;background:var(--soft);padding:12px 16px;border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin:14px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border-radius:4px;display:inline-block}
+</style>
+<main class="wrap">
+  <div class="alerts" id="alerts"></div>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--acc)"></i>Trabaja</span>
+    <span><i class="sw" style="background:#0d7680"></i>Refuerzo (solo si no hay nadie)</span>
+    <span><i class="sw" style="background:var(--vac)"></i>Vacaciones</span>
+    <span><i class="sw" style="background:var(--lib)"></i>Libra</span>
+    <span><i class="sw" style="background:var(--dr)"></i>Doctor/a</span>
+    <span><i class="sw fest"></i>Festivo</span>
+    <span><i class="sw" style="background:var(--gapBg);border:2px solid var(--gap)"></i>Turno sin cobertura</span>
+  </div>
+
+<style>
+section{margin:34px 0}
+section h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:75ch}
+table{border-collapse:separate;border-spacing:3px;width:100%}
+th{font-size:13px;font-weight:600;color:var(--mute);text-align:center;padding:4px 2px;white-space:nowrap}
+th.p{text-align:left;color:var(--ink);font-size:15px;padding-right:10px}
+.g td{height:46px;border-radius:6px;text-align:center;font-size:13px;font-weight:600;padding:2px 4px;min-width:58px}
+.w{background:var(--acc);color:#fff}
+.v{background:var(--vac);color:var(--vacInk)}
+.l{background:var(--lib);color:var(--libInk);font-weight:500}
+.e{background:var(--soft)}
+.g td.dr,.chip.dr{background:var(--dr);color:#fff}
+tr.sep th{text-align:left;color:var(--dr);padding-top:12px;font-size:14px}
+.fest,.f{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--line) 6px 12px);color:var(--mute)}
+th.wk{border-left:2px solid var(--line)}
+</style>
+  <section>
+    <h2 id="t1"></h2>
+    <p class="sub">Cuadrante de vacaciones y turnos por persona. Cada casilla indica el turno que hace ese día o el motivo por el que no está. El asterisco (*) marca a quien pasa de la tarde a la mañana porque nadie cubre la mañana.</p>
+    <div class="scroll"><table class="g" id="grid"></table></div>
+  </section>
+
+<style>
+.week{margin:0 0 28px}
+.week h3{font-size:22px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.mvb{font:600 13px Inter,system-ui,sans-serif;border:1px solid var(--acc);color:var(--acc);background:transparent;border-radius:8px;padding:6px 12px;min-height:44px}
+.mvb.on{background:var(--acc);color:#fff}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media(max-width:820px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.days{grid-template-columns:minmax(0,1fr)}}
+.day{border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.dh{padding:8px 12px;font-weight:700;background:var(--soft);display:flex;justify-content:space-between;gap:6px}
+.dh small{font-weight:500;color:var(--mute)}
+.turn{padding:10px 12px;border-top:1px solid var(--line)}
+.turn h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.turn.gap{background:var(--gapBg);box-shadow:inset 0 0 0 2px var(--gap)}
+.gapt{color:var(--gap);font-weight:700;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--acc);color:#fff}
+.chip.j,.g td.j{background:#0d7680;color:#fff}
+.ok.jm{border-left-color:#0d7680}
+.chip.o{background:var(--lib);color:var(--libInk)}
+.chip.v{background:var(--vac);color:var(--vacInk)}
+.chip.l{background:var(--lib);color:var(--libInk)}
+.docs{margin-top:7px;font-size:12px;color:var(--mute)}
+.docs .chips{margin-top:3px}
+.out{margin-top:7px;font-size:12px;color:var(--mute)}
+.out .chips{margin-top:3px}
+.closed{padding:22px 12px;text-align:center;color:var(--mute);font-weight:600;flex:1}
+.day.hol .closed{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--line) 6px 12px)}
+.swap{margin-top:8px;font-size:13px;border:1px solid var(--acc);color:var(--acc);background:transparent;border-radius:8px;padding:8px 10px;min-height:44px;width:100%}
+</style>
+  <section>
+    <h2 id="t2"></h2>
+    <p class="sub" id="s2"></p>
+    <div id="weeks"></div>
+  </section>
+
+<style>
+.foot{border-top:1px solid var(--line);color:var(--mute);font-size:14px;padding:18px 0 40px}
+</style>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+{
+const MT=['M','T'],M=['M'],T=['T'];
+/* ====== DATOS DEL CUADRANTE: lo único que hay que rellenar ======
+   Fechas 'AAAA-MM-DD'. Días de la semana: 1=lun ... 5=vie. Turnos: M, T o MT.
+   vac = vacaciones, ap = asuntos propios (lista de fechas).
+   oculta = turnos semanales en que esa persona nunca trabaja y no hace falta indicar que libra, p. ej. {1:M}.
+   Doctores: s = horario semanal habitual, d = turnos de fechas concretas (sustituyen al habitual; [] = no viene),
+   vac = fechas en que no viene, opc = turnos semanales que solo se abren si hace falta.
+   'x' = turno compartido de la pareja (ver par). extra = turno puntual distinto al habitual. */
+const CFG={
+  titulo:'Cuadrante del 11 al 31 de enero de 2027 · Triana y El Cerro',
+  intro:'Del lunes 11 al viernes 29 de enero de 2027. Horario de lunes a viernes, mañana y tarde; viernes por la tarde cerrado. Sin festivos en el periodo.',
+  inicio:'2027-01-11', fin:'2027-01-31',
+  festivos:[],
+  soloManana:[],
+  viernesTarde:false,          // true si se abre el viernes por la tarde
+  refuerzo:'Juanma',           // cubre solo turnos que quedan sin nadie
+  clinicas:{
+    triana:{name:'Triana',hideLibra:1,
+      par:{a:'Lorena',b:'Joana',manana:{3:'Lorena'}},
+      docs:[{n:'Dr. GDO',s:{2:MT,4:MT},opc:{5:M},d:{'2027-01-22':M}},{n:'Dra. MMA',s:{3:MT}},
+            {n:'Dra. AZR',d:{'2027-01-14':T,'2027-01-28':T}},{n:'Dra. AMC',d:{'2027-01-12':T,'2027-01-26':T}}],
+      staff:[
+        {n:'Lorena',s:{1:M,2:T,3:'x',4:MT,5:M},vac:[]},
+        {n:'Joana',s:{1:MT,2:MT,3:'x',4:MT,5:M},vac:[]}]},
+    cerro:{name:'El Cerro',
+      // Martes y jueves: la misma persona hace las dos mañanas de la semana y se alternan por semanas.
+      par:{a:'Virginia',b:'Carmen',manana:{2:'Virginia',4:'Virginia'},
+        fechas:{'2027-01-12':'Virginia','2027-01-14':'Virginia','2027-01-19':'Carmen','2027-01-21':'Carmen','2027-01-26':'Virginia','2027-01-28':'Virginia'},
+        nota:'los martes y jueves, la misma persona hace las dos mañanas de la semana y se alternan: Virginia las semanas del 11 y del 25, Carmen la semana del 18.'},
+      // Cambio semanal: la tarde del miércoles pasa al lunes para estas personas. semanas = lunes de las semanas en que ya está hecho.
+      mov:{de:3,a:1,quien:['Carmen','Dr. GDO'],semanas:['2027-01-18']},
+      docs:[{n:'Dr. GDO',s:{1:M,3:MT}},{n:'Dra. MAG',s:{1:T,2:MT}},{n:'Dra. BRN',d:{'2027-01-26':MT}}],
+      staff:[
+        {n:'Carmen',s:{2:'x',3:T,4:'x',5:M},oculta:{1:M},vac:[]},
+        {n:'Virginia',s:{1:MT,2:'x',3:MT,4:'x',5:M},vac:[]},
+        {n:'Ana',s:{1:MT,2:MT,3:MT,4:MT},vac:[]}]}
+  }
+};
+/* ====== fin de los datos ====== */
+const C=CFG.clinicas,HOL=CFG.festivos,SHORT=CFG.soloManana;
+const amOnly=d=>(d.getDay()===5&&!CFG.viernesTarde)||SHORT.includes(key(d));
+const DN=['dom','lun','mar','mié','jue','vie','sáb'],MN=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const lab=d=>DN[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()];
+const pd=x=>{const[a,b,c]=x.split('-').map(Number);return new Date(a,b-1,c)};
+const days=[];for(let d=pd(CFG.inicio);d<=pd(CFG.fin);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))if(d.getDay()%6)days.push(d);
+const SK='cuad-swaps-'+CFG.inicio;
+const monK=d=>key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7));
+const movOn=(cl,d)=>{if(!cl.mov)return false;const m=monK(d);return (cl.mov.semanas||[]).includes(m)!==!!swaps[cl.name+'mov'+m]};
+function mv(cl,n,d,s){
+  if(!movOn(cl,d)||!cl.mov.quien.includes(n))return s;
+  const w=d.getDay();
+  if(w===cl.mov.de)return s.filter(x=>x!=='T');
+  if(w===cl.mov.a&&!s.includes('T'))return [...s,'T'].sort();
+  return s;
+}
+
+let swaps={};try{swaps=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(swaps))}catch(e){}};
+const morningOf=(cl,d)=>{const P=cl.par;let m=(P.fechas&&P.fechas[key(d)])||P.manana[d.getDay()]||P.a;if(swaps[cl.name+key(d)])m=m===P.a?P.b:P.a;return m};
+
+function raw(p,d,cl){
+  const k=key(d);
+  if(HOL.includes(k))return{t:'f'};
+  if(p.vac.includes(k))return{t:'v'};
+  if((p.ap||[]).includes(k))return{t:'v',ap:1};
+  let s=(p.extra&&p.extra[k])||p.s[d.getDay()]||[];
+  if(s==='x')s=morningOf(cl,d)===p.n?M:T;
+  if(!(p.extra&&p.extra[k]))s=mv(cl,p.n,d,s);
+  if(s.length&&SHORT.includes(k))s=M;
+  return s.length?{t:'w',s}:{t:'l'};
+}
+// Si nadie hace la mañana, quien está de tarde pasa a la mañana
+function status(p,d,cl){
+  const st=raw(p,d,cl);
+  if(st.t!=='w'||amOnly(d))return st;
+  const noAM=!cl.staff.some(q=>{const r=raw(q,d,cl);return r.t==='w'&&r.s.includes('M')});
+  return noAM?{t:'w',s:M,moved:1}:st;
+}
+const txt={M:'Mañana',T:'Tarde'};
+// Turnos de un doctor ese día: {s:[...], opc:bool}
+function docT(o,d,cl){
+  const k=key(d),w=d.getDay();
+  if(HOL.includes(k)||(o.vac||[]).includes(k))return{s:[]};
+  let s=(o.d&&o.d[k])||(o.s&&o.s[w])||[],opc=0;
+  if(!(o.d&&o.d[k]))s=mv(cl,o.n,d,s);
+  if(!s.length&&o.opc&&o.opc[w]){s=o.opc[w];opc=1}
+  if(amOnly(d))s=s.length?M:[];
+  return{s,opc};
+}
+const cellTxt=st=>st.t==='f'?'Festivo':st.t==='v'?(st.ap?'Asuntos propios':'Vacaciones'):st.t==='l'?'Libra':st.s.length===2?'M + T':txt[st.s[0]];
+
+function gaps(c){
+  const g=[];
+  for(const d of days){
+    if(HOL.includes(key(d)))continue;
+    for(const t of amOnly(d)?['M']:MT){
+      if(!C[c].staff.some(p=>{const s=status(p,d,C[c]);return s.t==='w'&&s.s.includes(t)}))g.push(lab(d)+' · '+txt[t].toLowerCase());
+    }
+  }
+  return g;
+}
+
+// El refuerzo solo cubre turnos que quedan sin nadie
+const jm=(c,d)=>{const g=gaps(c);return['M','T'].filter(t=>g.includes(lab(d)+' · '+txt[t].toLowerCase()))};
+const clash=()=>{const ks=Object.keys(C),seen={},out=[];ks.forEach(k=>gaps(k).forEach(x=>{if(seen[x]&&!out.includes(x))out.push(x);seen[x]=1}));return out};
+function render(c){
+  const cl=C[c];
+  document.querySelectorAll('#tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.c===c));
+  document.getElementById('t1').textContent='Vacaciones y turnos · '+cl.name;
+  document.getElementById('t2').textContent='Personal en clínica · '+cl.name;
+  document.getElementById('s2').textContent=cl.par
+    ?`Quién está en cada turno y quién no. Los días de turno compartido, ${cl.par.a} y ${cl.par.b} se reparten mañana y tarde: pulsa «Intercambiar» para cambiar quién hace cada turno.`
+    :'Quién está en cada turno y quién no, día a día.'
+    +(cl.mov?` El botón de cada semana pasa la tarde del ${DL[cl.mov.de]} al ${DL[cl.mov.a]} para ${cl.mov.quien.join(' y ')}.`:'');
+
+  const all=Object.keys(C).map(k=>({k,g:gaps(k)}));
+  const cx=clash();
+  document.getElementById('alerts').innerHTML=all.map(({k,g})=>g.length
+    ?`<div class="ok jm"><b>${C[k].name}: ${CFG.refuerzo} cubre ${g.length} turno${g.length>1?'s':''}.</b> ${g.join(' · ')}</div>`
+    :`<div class="ok"><b>${C[k].name}:</b> todos los turnos cubiertos con la plantilla.</div>`).join('')+
+    (cx.length?`<div class="alert"><b>${CFG.refuerzo} no puede estar en dos clínicas a la vez:</b> ${cx.join(' · ')}</div>`:'');
+
+  let h='<thead><tr><th class="p"></th>'+days.map(d=>`<th class="${d.getDay()===1?'wk':''}">${lab(d)}</th>`).join('')+'</tr></thead><tbody>';
+  h+=cl.staff.map(p=>'<tr><th class="p">'+p.n+'</th>'+days.map(d=>{const st=status(p,d,cl);if(st.t==='l'&&(cl.hideLibra||(p.oculta||{})[d.getDay()]))return '<td class="e"></td>';return `<td class="${st.t}">${cellTxt(st)}${st.moved?' *':''}</td>`}).join('')+'</tr>').join('');
+  h+='<tr><th class="p">'+CFG.refuerzo+'</th>'+days.map(d=>{if(HOL.includes(key(d)))return '<td class="f">Festivo</td>';const j=jm(c,d);return j.length?`<td class="j">${j.length===2?'M + T':txt[j[0]]}</td>`:'<td class="l">—</td>'}).join('')+'</tr>';
+  h+='<tr class="sep"><th colspan="'+(days.length+1)+'">Doctores</th></tr>';
+  h+=cl.docs.map(o=>'<tr><th class="p">'+o.n+'</th>'+days.map(d=>{const r=docT(o,d,cl);return r.s.length?`<td class="dr">${r.s.length===2?'M + T':txt[r.s[0]]}${r.opc?' (si hace falta)':''}</td>`:'<td class="e"></td>'}).join('')+'</tr>').join('');
+  document.getElementById('grid').innerHTML=h+'</tbody>';
+
+  const wk=[];days.forEach(d=>{if(d.getDay()===1||!wk.length)wk.push([]);wk[wk.length-1].push(d)});
+  document.getElementById('weeks').innerHTML=wk.map((w,i)=>`<div class="week"><h3>Semana ${i+1} · ${lab(w[0])} – ${lab(w[w.length-1])}${cl.mov?(()=>{const on=movOn(cl,w[0]);return `<button class="mvb${on?' on':''}" data-m="${cl.name+'mov'+monK(w[0])}">${on?'✓ ':''}${cl.mov.quien.join(' y ')}: tarde del ${DL[cl.mov.de]} → ${DL[cl.mov.a]}</button>`})():''}</h3><div class="days">${w.map(d=>dayCard(cl,c,d)).join('')}</div></div>`).join('');
+  document.querySelectorAll('.mvb').forEach(b=>b.onclick=()=>{const k=b.dataset.m;swaps[k]=!swaps[k];if(!swaps[k])delete swaps[k];save();render(c)});
+  document.querySelectorAll('.swap').forEach(b=>b.onclick=()=>{const k=b.dataset.k;swaps[k]=!swaps[k];if(!swaps[k])delete swaps[k];save();render(c)});
+}
+
+function dayCard(cl,c,d){
+  const k=key(d),head=`<div class="dh"><span>${lab(d)}</span>`;
+  if(HOL.includes(k))return `<div class="day hol">${head}<small>Festivo</small></div><div class="closed">Clínica cerrada</div></div>`;
+  const turns=MT;
+  const body=turns.map(t=>{
+    if(amOnly(d)&&t==='T')return `<div class="turn"><h4>Tarde</h4><span class="out">${d.getDay()===5?'Cerrado (viernes tarde)':'Cerrado (solo mañana)'}</span></div>`;
+    const ins=[],outs=[];
+    cl.staff.forEach(p=>{const st=status(p,d,cl);if(st.t==='w'&&st.s.includes(t))ins.push(p.n);else if(!(cl.hideLibra&&st.t!=='v')&&!((p.oculta||{})[d.getDay()]||[]).includes(t))outs.push({n:p.n,t:st.t,ap:st.ap})});
+    const drs=cl.docs.map(o=>({n:o.n,r:docT(o,d,cl)})).filter(x=>x.r.s.includes(t)).map(x=>x.n+(x.r.opc?' (si hace falta)':''));
+    if(!ins.length&&jm(c,d).includes(t))ins.push(CFG.refuerzo);
+    const gap=!ins.length;
+    return `<div class="turn${gap?' gap':''}"><h4>${txt[t]}</h4>`+
+      (gap?'<div class="gapt">Sin cobertura</div>':`<div class="chips">${ins.map(n=>n===CFG.refuerzo?`<span class="chip j">${n} · cubre hueco</span>`:`<span class="chip">${n}${status(cl.staff.find(q=>q.n===n),d,cl).moved?' · pasa de tarde':''}</span>`).join('')}</div>`)+
+      (drs.length?`<div class="docs">Doctores:<div class="chips">${drs.map(n=>`<span class="chip dr">${n}</span>`).join('')}</div></div>`:'')+
+      (outs.length?`<div class="out">No están:<div class="chips">${outs.map(o=>`<span class="chip ${o.t==='w'?'o':o.t}">${o.n} · ${o.t==='v'?(o.ap?'asuntos propios':'vacaciones'):'libra'}</span>`).join('')}</div></div>`:'')+'</div>';
+  }).join('');
+  const sw=cl.par&&cl.staff.some(p=>p.s[d.getDay()]==='x')&&!SHORT.includes(k)?`<div class="turn"><button class="swap" data-k="${cl.name+k}">Intercambiar ${cl.par.a} ⇄ ${cl.par.b}</button></div>`:'';
+  return `<div class="day">${head}<small>${SHORT.includes(k)?'Solo mañana':''}</small></div>${body}${sw}</div>`;
+}
+
+const fl=x=>{const d=pd(x);return d.getDate()+' '+MN[d.getMonth()]};
+document.getElementById('h1').textContent=CFG.titulo;
+document.getElementById('intro').textContent=CFG.intro+(HOL.length?' Festivos: '+HOL.map(fl).join(', ')+'.':'')+(SHORT.length?' Solo mañana ('+SHORT.map(fl).join(', ')+'): quien tenga turno de tarde pasa a la mañana.':'')+' Si nadie cubre la mañana, quien esté de tarde pasa a la mañana. '+CFG.refuerzo+' entra solo en los turnos que quedan sin nadie.';
+document.getElementById('tabs').innerHTML=Object.keys(C).map(k=>`<a href="#${k}" data-c="${k}">Clínica de ${C[k].name}</a>`).join('');
+const pars=Object.values(C).filter(x=>x.par);
+document.getElementById('foot').textContent=pars.map(x=>(x.par.nota?`En ${x.name}, ${x.par.nota}`:`Supuesto de partida en ${x.name}: en los días de turno compartido, ${Object.entries(x.par.manana).map(([w,n])=>DN[w]+' '+n).join(', ')} hace la mañana.`)).join(' ')+(pars.length?' Se puede cambiar día a día con el botón «Intercambiar»; el cambio se guarda solo en este navegador.':'');
+const go=()=>{const h=location.hash.slice(1);render(C[h]?h:Object.keys(C)[0])};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>

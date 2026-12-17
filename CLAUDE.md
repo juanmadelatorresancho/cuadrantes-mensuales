@@ -26,4 +26,6 @@ Si el conector de Microsoft 365 no está disponible o el envío falla, dilo clar
 
 ## Página publicada
 
-- Slug del artifact: _(pendiente: se rellena tras la primera publicación)_
+- Slug del artifact: `3160aa1d-3d7e-4663-8356-1d72582efc4d`
+- Enlace: https://claude.ai/artifact/76eWL7vvoNR7iWUjmNFVFr
+- Copia del cuadrante vigente: `index.html` (en la raíz del repositorio).
