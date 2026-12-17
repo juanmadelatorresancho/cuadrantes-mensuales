@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cuadrantes · Triana y El Cerro</title>
 <meta name="claude:search" content="Cuadrante mensual de personal de dos clínicas dentales, con pestañas por clínica. Muestra por día y turno quién trabaja, quién libra o está de vacaciones, qué doctores pasan consulta y los turnos sin cobertura, con colores y botones para intercambiar turnos compartidos. Parecido a un planificador de turnos o calendario de guardias.">
+<meta name="claude:search" content="Cuadrantes de personal y de vacaciones de dos clínicas dentales para el periodo de Navidad. Muestra por días laborables quién trabaja en turno de mañana y de tarde, quién está de vacaciones o libra, los festivos y los turnos sin cobertura. Parecido a un planificador de turnos o calendario de guardias.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -145,18 +146,18 @@ const CFG={
   refuerzo:'Juanma',           // cubre solo turnos que quedan sin nadie
   clinicas:{
     triana:{name:'Triana',hideLibra:1,
-      par:{a:'Lorena',b:'Joana',manana:{3:'Lorena'}},
-      docs:[{n:'Dr. GDO',s:{2:MT,4:MT},opc:{5:M},d:{'2027-01-22':M}},{n:'Dra. MMA',s:{3:MT}},
+      par:{a:'Lorena',b:'Joana',manana:{3:'Lorena'},fechas:{'2027-01-20':'Joana'},
+        nota:'los miércoles Lorena hace la mañana y Joana la tarde, salvo el miércoles 20, que va al revés.'},
+      // El Dr. GDO no abre agenda los viernes de enero.
+      docs:[{n:'Dr. GDO',s:{2:MT,4:MT}},{n:'Dra. MMA',s:{3:MT}},
             {n:'Dra. AZR',d:{'2027-01-14':T,'2027-01-28':T}},{n:'Dra. AMC',d:{'2027-01-12':T,'2027-01-26':T}}],
       staff:[
         {n:'Lorena',s:{1:M,2:T,3:'x',4:MT,5:M},vac:[]},
         {n:'Joana',s:{1:MT,2:MT,3:'x',4:MT,5:M},vac:[]}]},
     cerro:{name:'El Cerro',
-      // Martes y jueves: la misma persona hace las dos mañanas de la semana y se alternan por semanas.
       par:{a:'Virginia',b:'Carmen',manana:{2:'Virginia',4:'Virginia'},
         fechas:{'2027-01-12':'Virginia','2027-01-14':'Virginia','2027-01-19':'Carmen','2027-01-21':'Carmen','2027-01-26':'Virginia','2027-01-28':'Virginia'},
         nota:'los martes y jueves, la misma persona hace las dos mañanas de la semana y se alternan: Virginia las semanas del 11 y del 25, Carmen la semana del 18.'},
-      // Cambio semanal: la tarde del miércoles pasa al lunes para estas personas. semanas = lunes de las semanas en que ya está hecho.
       mov:{de:3,a:1,quien:['Carmen','Dr. GDO'],semanas:['2027-01-18']},
       docs:[{n:'Dr. GDO',s:{1:M,3:MT}},{n:'Dra. MAG',s:{1:T,2:MT}},{n:'Dra. BRN',d:{'2027-01-26':MT}}],
       staff:[
