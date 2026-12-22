@@ -135,8 +135,8 @@ const MT=['M','T'],M=['M'],T=['T'];
    vac = vacaciones, ap = asuntos propios (lista de fechas).
    oculta = turnos semanales en que esa persona nunca trabaja y no hace falta indicar que libra, p. ej. {1:M}.
    Doctores: s = horario semanal habitual, d = turnos de fechas concretas (sustituyen al habitual; [] = no viene),
-   vac = fechas en que no viene, opc = turnos semanales que solo se abren si hace falta.
-   'x' = turno compartido de la pareja (ver par). extra = turno puntual distinto al habitual. */
+   vac = fechas en que no viene, opc = turnos semanales que solo se abren si hace falta, od = lo mismo para fechas concretas.
+   'x' = turno compartido de la pareja (ver par). extra = turno puntual distinto al habitual ([] = libra). */
 const CFG={
   titulo:'Cuadrantes de Navidad · Triana y El Cerro',
   intro:'Del lunes 21 de diciembre de 2026 al viernes 8 de enero de 2027. Horario de lunes a viernes, mañana y tarde; viernes por la tarde cerrado.',
@@ -148,7 +148,7 @@ const CFG={
   clinicas:{
     triana:{name:'Triana',hideLibra:1,
       par:{a:'Lorena',b:'Joana',manana:{3:'Lorena'}},
-      docs:[{n:'Dr. GDO',s:{2:MT},opc:{5:M},d:{'2026-12-29':M},vac:['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08']},{n:'Dra. MMA',s:{3:MT},d:{'2026-12-30':M}},{n:'Dra. VRO',d:{'2026-12-28':T}}],
+      docs:[{n:'Dr. GDO',s:{2:MT},opc:{5:M},d:{'2026-12-29':M,'2027-01-07':M},od:{'2027-01-07':T},vac:['2027-01-04','2027-01-05','2027-01-06']},{n:'Dra. MMA',s:{3:MT},d:{'2026-12-30':M}},{n:'Dra. VRO',d:{'2026-12-28':T}}],
       staff:[
         {n:'Lorena',s:{1:M,2:T,3:'x',4:MT,5:M},vac:['2026-12-24','2027-01-04','2027-01-05','2027-01-07']},
         {n:'Joana',s:{1:MT,2:MT,3:'x',4:MT,5:M},vac:['2026-12-29','2026-12-30','2026-12-31']}]},
@@ -158,7 +158,7 @@ const CFG={
       mov:{de:3,a:1,quien:['Carmen','Dr. GDO'],semanas:['2027-01-04']},
       docs:[{n:'Dr. GDO',s:{1:M,3:MT},vac:['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08']},{n:'Dra. MAG',s:{1:T,2:MT},vac:['2026-12-28','2026-12-29']},{n:'Dra. BRN',d:{'2026-12-29':M}}],
       staff:[
-        {n:'Carmen',s:{2:'x',3:T,4:'x',5:M},oculta:{1:M},vac:['2026-12-30','2026-12-31']},
+        {n:'Carmen',s:{2:'x',3:T,4:'x',5:M},oculta:{1:M},vac:['2026-12-30'],extra:{'2026-12-24':[]}},
         {n:'Virginia',s:{1:MT,2:'x',3:MT,4:'x',5:M},vac:['2027-01-04','2027-01-05','2027-01-07','2027-01-08']},
         {n:'Ana',s:{1:MT,2:MT,3:MT,4:MT},vac:['2026-12-24','2027-01-05']}]}
   }
@@ -207,16 +207,18 @@ function status(p,d,cl){
   return noAM?{t:'w',s:M,moved:1}:st;
 }
 const txt={M:'Mañana',T:'Tarde'};
-// Turnos de un doctor ese día: {s:[...], opc:bool}
+// Turnos de un doctor ese día: {s:[todos], q:[los que son solo si hace falta]}
 function docT(o,d,cl){
   const k=key(d),w=d.getDay();
-  if(HOL.includes(k)||(o.vac||[]).includes(k))return{s:[]};
+  if(HOL.includes(k)||(o.vac||[]).includes(k))return{s:[],q:[]};
   let s=(o.d&&o.d[k])||(o.s&&o.s[w])||[],opc=0;
   if(!(o.d&&o.d[k]))s=mv(cl,o.n,d,s);
   if(!s.length&&o.opc&&o.opc[w]){s=o.opc[w];opc=1}
   if(amOnly(d))s=s.length?M:[];
-  return{s,opc};
+  const od=amOnly(d)?[]:((o.od&&o.od[k])||[]).filter(t=>!s.includes(t));
+  return{s:[...s,...od].sort(),q:opc?s:od};
 }
+const docTxt=r=>{const f=r.s.filter(t=>!r.q.includes(t)),n=a=>a.length===2?'M + T':txt[a[0]];return !f.length?n(r.q)+' (si hace falta)':n(f)+(r.q.length?' ('+n(r.q).toLowerCase()+' si hace falta)':'')};
 const cellTxt=st=>st.t==='f'?'Festivo':st.t==='v'?(st.ap?'Asuntos propios':'Vacaciones'):st.t==='l'?'Libra':st.s.length===2?'M + T':txt[st.s[0]];
 
 function gaps(c){
@@ -254,7 +256,7 @@ function render(c){
   h+=cl.staff.map(p=>'<tr><th class="p">'+p.n+'</th>'+days.map(d=>{const st=status(p,d,cl);if(st.t==='l'&&(cl.hideLibra||(p.oculta||{})[d.getDay()]))return '<td class="e"></td>';return `<td class="${st.t}">${cellTxt(st)}${st.moved?' *':''}</td>`}).join('')+'</tr>').join('');
   h+='<tr><th class="p">'+CFG.refuerzo+'</th>'+days.map(d=>{if(HOL.includes(key(d)))return '<td class="f">Festivo</td>';const j=jm(c,d);return j.length?`<td class="j">${j.length===2?'M + T':txt[j[0]]}</td>`:'<td class="l">—</td>'}).join('')+'</tr>';
   h+='<tr class="sep"><th colspan="'+(days.length+1)+'">Doctores</th></tr>';
-  h+=cl.docs.map(o=>'<tr><th class="p">'+o.n+'</th>'+days.map(d=>{const r=docT(o,d,cl);return r.s.length?`<td class="dr">${r.s.length===2?'M + T':txt[r.s[0]]}${r.opc?' (si hace falta)':''}</td>`:'<td class="e"></td>'}).join('')+'</tr>').join('');
+  h+=cl.docs.map(o=>'<tr><th class="p">'+o.n+'</th>'+days.map(d=>{const r=docT(o,d,cl);return r.s.length?`<td class="dr">${docTxt(r)}</td>`:'<td class="e"></td>'}).join('')+'</tr>').join('');
   document.getElementById('grid').innerHTML=h+'</tbody>';
 
   const wk=[];days.forEach(d=>{if(d.getDay()===1||!wk.length)wk.push([]);wk[wk.length-1].push(d)});
@@ -271,7 +273,7 @@ function dayCard(cl,c,d){
     if(amOnly(d)&&t==='T')return `<div class="turn"><h4>Tarde</h4><span class="out">${d.getDay()===5?'Cerrado (viernes tarde)':'Cerrado (solo mañana)'}</span></div>`;
     const ins=[],outs=[];
     cl.staff.forEach(p=>{const st=status(p,d,cl);if(st.t==='w'&&st.s.includes(t))ins.push(p.n);else if(!(cl.hideLibra&&st.t!=='v')&&!((p.oculta||{})[d.getDay()]||[]).includes(t))outs.push({n:p.n,t:st.t,ap:st.ap})});
-    const drs=cl.docs.map(o=>({n:o.n,r:docT(o,d,cl)})).filter(x=>x.r.s.includes(t)).map(x=>x.n+(x.r.opc?' (si hace falta)':''));
+    const drs=cl.docs.map(o=>({n:o.n,r:docT(o,d,cl)})).filter(x=>x.r.s.includes(t)).map(x=>x.n+(x.r.q.includes(t)?' (si hace falta)':''));
     if(!ins.length&&jm(c,d).includes(t))ins.push(CFG.refuerzo);
     const gap=!ins.length;
     return `<div class="turn${gap?' gap':''}"><h4>${txt[t]}</h4>`+
