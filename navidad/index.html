@@ -156,7 +156,7 @@ const CFG={
       par:{a:'Virginia',b:'Carmen',manana:{2:'Virginia',4:'Carmen'}}, // quién hace la mañana por defecto en los días 'x'
       // Cambio semanal: la tarde del miércoles pasa al lunes para estas personas. semanas = lunes de las semanas en que ya está hecho.
       mov:{de:3,a:1,quien:['Carmen','Dr. GDO'],semanas:['2027-01-04']},
-      docs:[{n:'Dr. GDO',s:{1:M,3:MT},vac:['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08']},{n:'Dra. MAG',s:{1:T,2:MT},vac:['2026-12-28','2026-12-29']},{n:'Dra. BRN',d:{'2026-12-29':M}}],
+      docs:[{n:'Dr. GDO',s:{1:M,3:MT},d:{'2026-12-23':[]},od:{'2026-12-23':T},vac:['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08']},{n:'Dra. MAG',s:{1:T,2:MT},vac:['2026-12-28','2026-12-29']},{n:'Dra. BRN',d:{'2026-12-29':M}}],
       staff:[
         {n:'Carmen',s:{2:'x',3:T,4:'x',5:M},oculta:{1:M},vac:['2026-12-30'],extra:{'2026-12-24':[]}},
         {n:'Virginia',s:{1:MT,2:'x',3:MT,4:'x',5:M},vac:['2027-01-04','2027-01-05','2027-01-07','2027-01-08']},
